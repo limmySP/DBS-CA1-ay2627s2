@@ -1,0 +1,20 @@
+# Node.js dependencies and local npm files
+node_modules/
+.npm/
+/package-lock.json
+
+# Local environment settings
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Logs and coverage reports
+*.log
+coverage/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+ecommerce/.env
