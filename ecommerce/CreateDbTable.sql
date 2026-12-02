@@ -7,6 +7,7 @@
 -- DROP EXISTING TABLES (for clean setup)
 -- ============================================
 
+DROP TABLE IF EXISTS public.review CASCADE;
 DROP TABLE IF EXISTS public.sale_order_item CASCADE;
 DROP TABLE IF EXISTS public.sale_order CASCADE;
 DROP TABLE IF EXISTS public.member CASCADE;
@@ -61,3 +62,22 @@ CREATE TABLE public.sale_order_item (
     CONSTRAINT fk_sale_order_item_sale_order FOREIGN KEY (sale_order_id) REFERENCES public.sale_order(id),
     CONSTRAINT fk_sale_order_item_product FOREIGN KEY (product_id) REFERENCES public.product(id)
 );
+
+-- Members can review each product once, including when they purchase it again.
+CREATE TABLE public.review (
+    id SERIAL PRIMARY KEY,
+    member_id INTEGER NOT NULL,
+    product_id INTEGER NOT NULL,
+    rating SMALLINT NOT NULL,
+    review_text TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_review_member FOREIGN KEY (member_id) REFERENCES public.member(id),
+    CONSTRAINT fk_review_product FOREIGN KEY (product_id) REFERENCES public.product(id),
+    CONSTRAINT uq_review_member_product UNIQUE (member_id, product_id),
+    CONSTRAINT ck_review_rating CHECK (rating BETWEEN 1 AND 5),
+    CONSTRAINT ck_review_text CHECK (review_text ~ '[^[:space:]]')
+);
+
+CREATE INDEX idx_review_product_updated_at
+    ON public.review (product_id, updated_at DESC);

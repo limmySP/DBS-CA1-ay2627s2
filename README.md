@@ -1,0 +1,24 @@
+# ST0525 DBS CA1
+
+The application uses Node.js, npm, and PostgreSQL. Use pgAdmin or another PostgreSQL client to set up and inspect the database.
+
+## Set up the database
+
+1. Create a local PostgreSQL database named `ecommerce`.
+2. Connect to `ecommerce` and run [`ecommerce/CreateDbTable.sql`](ecommerce/CreateDbTable.sql). Use a new database because this script drops and recreates the application tables.
+3. Run [`ecommerce/SeedData.sql`](ecommerce/SeedData.sql) in the same database to load the demo accounts, products, and orders.
+4. In pgAdmin, refresh **Schemas → public → Tables** to inspect the schema and data. The `review` table starts empty.
+
+## Run the application
+
+1. Copy `ecommerce/.env.example` to `ecommerce/.env`.
+2. Set `DB_USER` and `DB_PASSWORD` to your local PostgreSQL credentials. Adjust the host and port if needed, and set `JWT_SECRET` to a random value for your local setup.
+3. From the repository root, run the following commands.
+
+   ```sh
+   cd ecommerce
+   npm ci
+   npm start
+   ```
+
+4. Open `http://localhost:3000` and sign in using a demo account shown on the login page.
