@@ -7,7 +7,8 @@ The application uses Node.js, npm, and PostgreSQL. Use pgAdmin or another Postgr
 1. Create a local PostgreSQL database named `ecommerce`.
 2. Connect to `ecommerce` and run [`ecommerce/CreateDbTable.sql`](ecommerce/CreateDbTable.sql). Use a new database because this script drops and recreates the application tables.
 3. Run [`ecommerce/SeedData.sql`](ecommerce/SeedData.sql) in the same database to load the demo accounts, products, and orders.
-4. In pgAdmin, refresh **Schemas → public → Tables** to inspect the schema and data. The `review` table starts empty.
+4. Run [`ecommerce/functions_&_stored_procedures.sql`](ecommerce/functions_%26_stored_procedures.sql) in the same database to install the review functions. For an existing database with the review table, run this file directly to update the functions while keeping your data.
+5. In pgAdmin, refresh **Schemas → public → Tables** to inspect the schema and data. The `review` table starts empty.
 
 ## Run the application
 
@@ -22,3 +23,16 @@ The application uses Node.js, npm, and PostgreSQL. Use pgAdmin or another Postgr
    ```
 
 4. Open `http://localhost:3000` and sign in using a demo account shown on the login page.
+
+## Review API
+
+Send `Authorization: Bearer <token>` with each request. Sign in using `POST /api/auth/login` to get a token. The token identifies the member.
+
+| Method and path | JSON body | Result |
+| --- | --- | --- |
+| `POST /api/review/create` | `productId`, `rating`, `reviewText` | `201` with the new `review` |
+| `GET /api/review/retrieve/all` | | `200` with the member's `reviews` |
+| `PUT /api/review/update/:id` | `rating`, `reviewText` | `200` with the updated `review` |
+| `DELETE /api/review/delete/:id` | | `200` with the deleted review `id` |
+
+For a demo with the seed data, sign in as `johnsmith` and create a review with `{"productId": 1, "rating": 5, "reviewText": "Keeps my water cold."}`.
