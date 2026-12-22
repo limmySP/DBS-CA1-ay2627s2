@@ -5,25 +5,24 @@ CREATE OR REPLACE FUNCTION public.create_review(
     p_review_text TEXT
 )
 RETURNS public.review
-LANGUAGE plpgsql
-AS $$
+AS '
 DECLARE
     created_review public.review;
 BEGIN
     IF p_product_id IS NULL OR p_product_id <= 0 THEN
-        RAISE EXCEPTION USING ERRCODE = 'RV400', MESSAGE = 'A valid product ID is required.';
+        RAISE EXCEPTION USING ERRCODE = ''RV400'', MESSAGE = ''A valid product ID is required.'';
     END IF;
 
     IF p_rating IS NULL OR p_rating NOT BETWEEN 1 AND 5 THEN
-        RAISE EXCEPTION USING ERRCODE = 'RV400', MESSAGE = 'Rating must be from 1 to 5.';
+        RAISE EXCEPTION USING ERRCODE = ''RV400'', MESSAGE = ''Rating must be from 1 to 5.'';
     END IF;
 
-    IF p_review_text IS NULL OR p_review_text !~ '[^[:space:]]' THEN
-        RAISE EXCEPTION USING ERRCODE = 'RV400', MESSAGE = 'Review text is required.';
+    IF p_review_text IS NULL OR p_review_text !~ ''[^[:space:]]'' THEN
+        RAISE EXCEPTION USING ERRCODE = ''RV400'', MESSAGE = ''Review text is required.'';
     END IF;
 
     IF NOT EXISTS (SELECT 1 FROM public.product WHERE id = p_product_id) THEN
-        RAISE EXCEPTION USING ERRCODE = 'RV404', MESSAGE = 'Product not found.';
+        RAISE EXCEPTION USING ERRCODE = ''RV404'', MESSAGE = ''Product not found.'';
     END IF;
 
     IF NOT EXISTS (
@@ -32,9 +31,9 @@ BEGIN
         JOIN public.sale_order_item AS soi ON soi.sale_order_id = so.id
         WHERE so.member_id = p_member_id
           AND soi.product_id = p_product_id
-          AND so.status = 'COMPLETED'
+          AND so.status = ''COMPLETED''
     ) THEN
-        RAISE EXCEPTION USING ERRCODE = 'RV403', MESSAGE = 'You can only review products from your completed orders.';
+        RAISE EXCEPTION USING ERRCODE = ''RV403'', MESSAGE = ''You can only review products from your completed orders.'';
     END IF;
 
     INSERT INTO public.review (member_id, product_id, rating, review_text)
@@ -43,12 +42,12 @@ BEGIN
     RETURNING * INTO created_review;
 
     IF NOT FOUND THEN
-        RAISE EXCEPTION USING ERRCODE = 'RV409', MESSAGE = 'You already reviewed this product.';
+        RAISE EXCEPTION USING ERRCODE = ''RV409'', MESSAGE = ''You already reviewed this product.'';
     END IF;
 
     RETURN created_review;
 END;
-$$;
+' LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION public.get_reviews(p_member_id INTEGER)
 RETURNS TABLE (
@@ -61,15 +60,14 @@ RETURNS TABLE (
     created_at TIMESTAMP WITH TIME ZONE,
     updated_at TIMESTAMP WITH TIME ZONE
 )
-LANGUAGE sql
 STABLE
-AS $$
+BEGIN ATOMIC
     SELECT r.id, r.member_id, r.product_id, p.name, r.rating, r.review_text, r.created_at, r.updated_at
     FROM public.review AS r
     JOIN public.product AS p ON p.id = r.product_id
     WHERE r.member_id = p_member_id
     ORDER BY r.updated_at DESC, r.id DESC;
-$$;
+END;
 
 CREATE OR REPLACE FUNCTION public.update_review(
     p_member_id INTEGER,
@@ -78,21 +76,20 @@ CREATE OR REPLACE FUNCTION public.update_review(
     p_review_text TEXT
 )
 RETURNS public.review
-LANGUAGE plpgsql
-AS $$
+AS '
 DECLARE
     updated_review public.review;
 BEGIN
     IF p_review_id IS NULL OR p_review_id <= 0 THEN
-        RAISE EXCEPTION USING ERRCODE = 'RV400', MESSAGE = 'A valid review ID is required.';
+        RAISE EXCEPTION USING ERRCODE = ''RV400'', MESSAGE = ''A valid review ID is required.'';
     END IF;
 
     IF p_rating IS NULL OR p_rating NOT BETWEEN 1 AND 5 THEN
-        RAISE EXCEPTION USING ERRCODE = 'RV400', MESSAGE = 'Rating must be from 1 to 5.';
+        RAISE EXCEPTION USING ERRCODE = ''RV400'', MESSAGE = ''Rating must be from 1 to 5.'';
     END IF;
 
-    IF p_review_text IS NULL OR p_review_text !~ '[^[:space:]]' THEN
-        RAISE EXCEPTION USING ERRCODE = 'RV400', MESSAGE = 'Review text is required.';
+    IF p_review_text IS NULL OR p_review_text !~ ''[^[:space:]]'' THEN
+        RAISE EXCEPTION USING ERRCODE = ''RV400'', MESSAGE = ''Review text is required.'';
     END IF;
 
     UPDATE public.review
@@ -105,20 +102,19 @@ BEGIN
     END IF;
 
     IF EXISTS (SELECT 1 FROM public.review WHERE id = p_review_id) THEN
-        RAISE EXCEPTION USING ERRCODE = 'RV403', MESSAGE = 'You can only update your own reviews.';
+        RAISE EXCEPTION USING ERRCODE = ''RV403'', MESSAGE = ''You can only update your own reviews.'';
     END IF;
 
-    RAISE EXCEPTION USING ERRCODE = 'RV404', MESSAGE = 'Review not found.';
+    RAISE EXCEPTION USING ERRCODE = ''RV404'', MESSAGE = ''Review not found.'';
 END;
-$$;
+' LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION public.delete_review(p_member_id INTEGER, p_review_id INTEGER)
 RETURNS INTEGER
-LANGUAGE plpgsql
-AS $$
+AS '
 BEGIN
     IF p_review_id IS NULL OR p_review_id <= 0 THEN
-        RAISE EXCEPTION USING ERRCODE = 'RV400', MESSAGE = 'A valid review ID is required.';
+        RAISE EXCEPTION USING ERRCODE = ''RV400'', MESSAGE = ''A valid review ID is required.'';
     END IF;
 
     DELETE FROM public.review
@@ -129,9 +125,9 @@ BEGIN
     END IF;
 
     IF EXISTS (SELECT 1 FROM public.review WHERE id = p_review_id) THEN
-        RAISE EXCEPTION USING ERRCODE = 'RV403', MESSAGE = 'You can only delete your own reviews.';
+        RAISE EXCEPTION USING ERRCODE = ''RV403'', MESSAGE = ''You can only delete your own reviews.'';
     END IF;
 
-    RAISE EXCEPTION USING ERRCODE = 'RV404', MESSAGE = 'Review not found.';
+    RAISE EXCEPTION USING ERRCODE = ''RV404'', MESSAGE = ''Review not found.'';
 END;
-$$;
+' LANGUAGE plpgsql;
