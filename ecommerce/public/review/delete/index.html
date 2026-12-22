@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete Review | HydroMax Shop</title>
+  <link rel="stylesheet" href="/product/retrieve/style.css">
+  <link rel="stylesheet" href="/review/style.css">
+</head>
+<body>
+  <nav class="navbar review-nav" aria-label="Shop navigation">
+    <div class="nav-brand">HydroMax Shop</div>
+    <div class="nav-links">
+      <span class="nav-welcome" id="navUsername"></span>
+      <a class="nav-link" href="/product/retrieve">Products</a>
+      <a class="nav-link" href="/review/retrieve/all">My Reviews</a>
+      <a class="nav-link" href="/review/create">Write a Review</a>
+      <button type="button" class="btn-logout" id="logout">Logout</button>
+    </div>
+  </nav>
+  <header class="page-header review-header">
+    <div class="review-title"><h1>Delete Review</h1></div>
+  </header>
+  <main class="review-main">
+    <p id="reviewStatus" class="review-status" role="status"></p>
+    <form class="review-panel review-form" id="reviewForm" hidden>
+      <div class="review-card-header">
+        <h2 id="productName"></h2>
+        <p class="review-rating" id="rating"></p>
+      </div>
+      <p class="review-text" id="reviewText"></p>
+      <p class="review-confirmation">Delete this review permanently?</p>
+      <fieldset>
+        <div class="review-actions">
+          <button type="submit" class="review-action danger">Delete review</button>
+          <a class="review-action" href="/review/retrieve/all">Cancel</a>
+        </div>
+      </fieldset>
+    </form>
+  </main>
+  <script type="module" src="/review/delete/script.js"></script>
+</body>
+</html>

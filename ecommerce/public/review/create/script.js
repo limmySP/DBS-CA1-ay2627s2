@@ -1,11 +1,37 @@
-// TODO: Implement the necessary code for create review functionality
+import { bindReviewForm, reviewRequest, showReviewMessage, startReviewPage } from "/review/shared.js";
 
-document.addEventListener("DOMContentLoaded", () => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-        window.location.href = "/auth/login";
-        return;
-    }
-    const username = localStorage.getItem("username") || "User";
-    document.getElementById("navUsername").textContent = username;
+startReviewPage(async () => {
+  const form = document.getElementById("reviewForm");
+  const productSelect = document.getElementById("productId");
+  const selectedProductId = new URLSearchParams(window.location.search).get("productId");
+
+  showReviewMessage("Loading products…");
+  const { products } = await reviewRequest("/api/product/retrieve/all");
+  if (products.length === 0) {
+    showReviewMessage("There are no products to review.");
+    return;
+  }
+
+  for (const product of products) {
+    const option = new Option(product.name || `Product ${product.id}`, product.id);
+    productSelect.add(option);
+  }
+  if (products.some((product) => String(product.id) === selectedProductId)) {
+    productSelect.value = selectedProductId;
+  }
+
+  bindReviewForm(form, {
+    action: (fields) => reviewRequest("/api/review/create", {
+      method: "POST",
+      body: {
+        productId: Number(fields.get("productId")),
+        rating: Number(fields.get("rating")),
+        reviewText: fields.get("reviewText"),
+      },
+    }),
+    pendingLabel: "Posting…",
+    successMessage: "Your review was posted.",
+  });
+  form.querySelector("fieldset").disabled = false;
+  showReviewMessage("");
 });

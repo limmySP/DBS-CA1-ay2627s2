@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Review | HydroMax Shop</title>
+  <link rel="stylesheet" href="/product/retrieve/style.css">
+  <link rel="stylesheet" href="/review/style.css">
+</head>
+<body>
+  <nav class="navbar review-nav" aria-label="Shop navigation">
+    <div class="nav-brand">HydroMax Shop</div>
+    <div class="nav-links">
+      <span class="nav-welcome" id="navUsername"></span>
+      <a class="nav-link" href="/product/retrieve">Products</a>
+      <a class="nav-link" href="/review/retrieve/all">My Reviews</a>
+      <a class="nav-link" href="/review/create">Write a Review</a>
+      <button type="button" class="btn-logout" id="logout">Logout</button>
+    </div>
+  </nav>
+  <header class="page-header review-header">
+    <div class="review-title"><h1>Edit Review</h1></div>
+  </header>
+  <main class="review-main">
+    <p id="reviewStatus" class="review-status" role="status"></p>
+    <form class="review-panel review-form" id="reviewForm" hidden>
+      <fieldset>
+        <h2 id="productName"></h2>
+        <div class="review-field">
+          <label for="rating">Rating</label>
+          <select id="rating" name="rating" required>
+            <option value="5">5 out of 5</option>
+            <option value="4">4 out of 5</option>
+            <option value="3">3 out of 5</option>
+            <option value="2">2 out of 5</option>
+            <option value="1">1 out of 5</option>
+          </select>
+        </div>
+        <div class="review-field">
+          <label for="reviewText">Your review</label>
+          <textarea id="reviewText" name="reviewText" rows="5" required></textarea>
+        </div>
+        <div class="review-actions">
+          <button type="submit" class="review-action primary">Save changes</button>
+          <a class="review-action" href="/review/retrieve/all">Cancel</a>
+        </div>
+      </fieldset>
+    </form>
+  </main>
+  <script type="module" src="/review/update/script.js"></script>
+</body>
+</html>

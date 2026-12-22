@@ -1,0 +1,205 @@
+.review-nav {
+  height: auto;
+  min-height: 60px;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 10px 24px;
+}
+
+.review-nav .nav-links {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.review-nav .nav-link[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.review-title,
+.review-main {
+  width: min(100%, 800px);
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.review-header {
+  padding: 28px 0;
+}
+
+.review-main {
+  padding-block: 24px 40px;
+}
+
+.review-panel,
+.review-card {
+  padding: 24px;
+  border: 1px solid #dce5ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(15, 76, 117, 0.06);
+}
+
+.review-panel h2,
+.review-card h2 {
+  color: #173a56;
+  font-size: 1.15rem;
+}
+
+.review-panel > p {
+  margin-top: 8px;
+}
+
+.review-form fieldset {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  border: 0;
+}
+
+.review-field {
+  display: grid;
+  gap: 6px;
+}
+
+.review-field label {
+  color: #173a56;
+  font-weight: 600;
+}
+
+.review-field select,
+.review-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #9fb5c8;
+  border-radius: 8px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
+.review-field textarea {
+  resize: vertical;
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.review-action {
+  display: inline-block;
+  width: fit-content;
+  padding: 8px 14px;
+  border: 1px solid #abc1d4;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f4c75;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.review-action:hover {
+  background: #edf5fc;
+}
+
+.review-action.primary {
+  border-color: #175e91;
+  background: #175e91;
+  color: #fff;
+}
+
+.review-action.danger {
+  border-color: #a32b35;
+  background: #a32b35;
+  color: #fff;
+}
+
+.review-action.danger-link {
+  color: #a32b35;
+}
+
+.review-action:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.review-action:focus-visible,
+.review-field select:focus-visible,
+.review-field textarea:focus-visible {
+  outline: 3px solid #257db9;
+  outline-offset: 2px;
+}
+
+.review-status:not(:empty) {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #e6f1fa;
+  color: #173a56;
+}
+
+.review-status[data-type="error"]:not(:empty) {
+  background: #fbe9eb;
+  color: #82212a;
+}
+
+.review-status[data-type="success"]:not(:empty) {
+  background: #e4f4eb;
+  color: #175e37;
+}
+
+.review-list {
+  display: grid;
+  gap: 14px;
+}
+
+.review-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.review-date,
+.review-hint {
+  color: #4b6276;
+  font-size: 0.9rem;
+}
+
+.review-rating {
+  color: #7f4c0b;
+  font-weight: 600;
+}
+
+.review-text {
+  margin-block: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-empty .review-action {
+  margin-top: 14px;
+}
+
+.review-confirmation {
+  margin-block: 16px;
+}
+
+@media (max-width: 560px) {
+  .review-nav,
+  .review-title,
+  .review-main {
+    padding-inline: 16px;
+  }
+
+  .review-panel,
+  .review-card {
+    padding: 16px;
+  }
+}

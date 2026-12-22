@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Reviews | HydroMax Shop</title>
+  <link rel="stylesheet" href="/product/retrieve/style.css">
+  <link rel="stylesheet" href="/review/style.css">
+</head>
+<body>
+  <nav class="navbar review-nav" aria-label="Shop navigation">
+    <div class="nav-brand">HydroMax Shop</div>
+    <div class="nav-links">
+      <span class="nav-welcome" id="navUsername"></span>
+      <a class="nav-link" href="/product/retrieve">Products</a>
+      <a class="nav-link" href="/review/retrieve/all" aria-current="page">My Reviews</a>
+      <a class="nav-link" href="/review/create">Write a Review</a>
+      <button type="button" class="btn-logout" id="logout">Logout</button>
+    </div>
+  </nav>
+  <header class="page-header review-header">
+    <div class="review-title"><h1>My Reviews</h1></div>
+  </header>
+  <main class="review-main">
+    <p id="reviewStatus" class="review-status" role="status"></p>
+    <section class="review-panel review-empty" id="emptyReviews" hidden>
+      <h2>No reviews yet</h2>
+      <p>Choose a product from a completed order to write your first review.</p>
+      <a class="review-action primary" href="/product/retrieve">Browse products</a>
+    </section>
+    <div class="review-list" id="reviewList"></div>
+    <template id="reviewCard">
+      <article class="review-card">
+        <div class="review-card-header">
+          <h2 data-product></h2>
+          <p class="review-rating" data-rating></p>
+        </div>
+        <p class="review-date" data-date hidden>Updated <time></time></p>
+        <p class="review-text" data-text></p>
+        <div class="review-actions">
+          <a class="review-action" data-edit>Edit</a>
+          <a class="review-action danger-link" data-delete>Delete</a>
+        </div>
+      </article>
+    </template>
+  </main>
+  <script type="module" src="/review/retrieve/all/script.js"></script>
+</body>
+</html>
