@@ -19,9 +19,6 @@ app.use("/api/review", reviewRoutes);
 
 
 // Serve HTML pages
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "auth", "login", "index.html"));
-});
 app.get("/auth/login", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "auth", "login", "index.html"));
 });

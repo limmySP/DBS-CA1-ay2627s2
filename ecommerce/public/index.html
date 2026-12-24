@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HydroMax Shop</title>
+  <link rel="stylesheet" href="/product/retrieve/style.css">
+  <link rel="stylesheet" href="/review/style.css">
+  <link rel="stylesheet" href="/shop/style.css">
+</head>
+<body>
+  <nav class="navbar review-nav" aria-label="Shop navigation">
+    <a class="nav-brand" href="/" aria-current="page">HydroMax Shop</a>
+    <div class="nav-links" id="guestLinks">
+      <a class="nav-link" href="/auth/login">Sign in</a>
+      <a class="nav-link" href="/auth/register">Register</a>
+    </div>
+    <div class="nav-links" id="memberLinks" hidden>
+      <a class="nav-link" href="/product/retrieve">Products</a>
+      <a class="nav-link" href="/review/retrieve/all">My Reviews</a>
+      <a class="nav-link" href="/admin/dashboard/salesOrderSummary" id="adminLink" hidden>Admin dashboard</a>
+      <button class="btn-logout" type="button" id="logout">Logout</button>
+    </div>
+  </nav>
+  <main class="shop-main">
+    <section class="shop-hero">
+      <div class="shop-hero-content">
+        <h1>Stainless steel bottles for every day</h1>
+        <p>Shop water bottles and tumblers for work, workouts, and travel.</p>
+        <a class="review-action" href="/product/retrieve">Browse products</a>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/shop/home.js"></script>
+</body>
+</html>

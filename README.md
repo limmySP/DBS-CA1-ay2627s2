@@ -22,7 +22,7 @@ The application uses Node.js, npm, and PostgreSQL. Use pgAdmin or another Postgr
    npm start
    ```
 
-4. Open `http://localhost:3000` and sign in using a demo account shown on the login page.
+4. Open `http://localhost:3000`. Choose **Sign in** on the HydroMax homepage and use a demo account shown on the login page.
 
 ## Review API
 

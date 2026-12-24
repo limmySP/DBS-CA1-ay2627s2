@@ -1,0 +1,33 @@
+.nav-links[hidden] { display: none; }
+
+.shop-main {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+  padding: 42px 24px;
+}
+
+.shop-hero {
+  display: flex;
+  align-items: center;
+  min-height: 350px;
+  padding: clamp(24px, 6vw, 72px);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #0f4c75, #1b6ca8 60%, #2c7a7b);
+  color: #fff;
+}
+
+.shop-hero-content { max-width: 620px; }
+
+.shop-hero h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.08;
+}
+
+.shop-hero p {
+  margin-block: 16px 24px;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+@media (max-width: 700px) {
+  .shop-main { padding: 24px 16px; }
+}

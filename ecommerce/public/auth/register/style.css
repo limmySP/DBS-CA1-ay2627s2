@@ -39,6 +39,11 @@ body {
   letter-spacing: 1px;
 }
 
+.container > h1 > a {
+  color: #fff;
+  text-decoration: none;
+}
+
 .brand-tagline {
   font-size: 0.9rem;
   opacity: 0.85;
