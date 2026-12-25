@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | HydroMax Shop</title>
+  <link rel="stylesheet" href="/product/retrieve/style.css">
+  <link rel="stylesheet" href="/review/style.css">
+  <link rel="stylesheet" href="/shop/style.css">
+</head>
+<body>
+  <nav class="navbar review-nav" aria-label="Shop navigation">
+    <a class="nav-brand" href="/">HydroMax Shop</a>
+    <div class="nav-links">
+      <span class="nav-welcome" id="navUsername"></span>
+      <a class="nav-link" href="/product/retrieve">Products</a>
+      <a class="nav-link" href="/review/retrieve/all">My Reviews</a>
+      <a class="nav-link" href="/checkout/" id="cartLink" aria-current="page">Checkout</a>
+      <button class="btn-logout" type="button" id="logout">Logout</button>
+    </div>
+  </nav>
+  <header class="page-header review-header">
+    <div class="review-title"><h1>Checkout</h1></div>
+  </header>
+  <main class="review-main checkout-main">
+    <p id="checkoutStatus" class="review-status" role="status"></p>
+    <section class="review-panel shop-state" id="emptyCart" hidden>
+      <h2>Your cart is empty</h2>
+      <a class="review-action primary" href="/product/retrieve">Browse products</a>
+    </section>
+    <section class="review-panel shop-state" id="orderConfirmation" hidden>
+      <h2 id="orderHeading" tabindex="-1">Order placed</h2>
+      <p id="orderDetails"></p>
+      <a class="review-action primary" href="/product/retrieve">Continue shopping</a>
+    </section>
+    <form id="checkoutForm" hidden>
+      <fieldset id="checkoutFields" class="checkout-layout">
+        <section class="review-panel">
+          <h2>Your cart</h2>
+          <div id="cartItems"></div>
+          <a class="product-review-link checkout-continue" href="/product/retrieve">Keep shopping</a>
+        </section>
+        <section class="review-panel checkout-summary">
+          <h2>Order summary</h2>
+          <p class="checkout-total">Total <strong id="orderTotal"></strong></p>
+          <button class="review-action primary" type="submit" id="placeOrder">Place order</button>
+        </section>
+      </fieldset>
+    </form>
+    <template id="cartItem">
+      <article class="checkout-item">
+        <div>
+          <h3 data-name></h3>
+          <p class="review-date" data-price></p>
+          <p class="checkout-stock" data-stock></p>
+        </div>
+        <div class="checkout-item-controls">
+          <label>Qty <input type="number" min="1" step="1" data-quantity required></label>
+          <button class="review-action" type="button" data-remove>Remove</button>
+        </div>
+      </article>
+    </template>
+  </main>
+  <script type="module" src="/checkout/script.js"></script>
+</body>
+</html>

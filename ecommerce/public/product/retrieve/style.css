@@ -276,6 +276,20 @@ body {
   transform: translateY(-1px);
 }
 
+.btn-review:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.cart-status:not(:empty) {
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: #e6f1fa;
+  color: #173a56;
+}
+
 .product-review-link {
   display: block;
   margin-top: 10px;

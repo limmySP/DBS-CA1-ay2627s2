@@ -26,6 +26,8 @@ For an existing database that already has `review`, run the `CREATE TABLE public
 
 4. Open `http://localhost:3000`. Choose **Sign in** on the HydroMax homepage and use a demo account shown on the login page.
 
+To try checkout, add products from the catalog and open **Checkout**. Placing an order saves it with status `PACKING` and deducts the ordered quantities from stock. Checkout uses the local database and requires no payment details.
+
 ## Review API
 
 Send `Authorization: Bearer <token>` with each request. Sign in using `POST /api/auth/login` to get a token. The token identifies the member.

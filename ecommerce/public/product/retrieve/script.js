@@ -1,14 +1,16 @@
+import { readCart, saveCart, updateCartCount } from "/shop/cart.js";
+import { shopRequest, startMemberPage } from "/shop/session.js";
+
 let allProducts = [];
 
 document.addEventListener("DOMContentLoaded", () => {
-  const username = localStorage.getItem("username") || "User";
-  document.getElementById("navUsername").textContent = username;
-
-  const token = localStorage.getItem("token");
-  if (!token) {
-    window.location.href = "/auth/login";
-    return;
-  }
+  if (!startMemberPage()) return;
+  updateCartCount();
+  window.addEventListener("pageshow", updateCartCount);
+  document.getElementById("searchInput").addEventListener("input", filterProducts);
+  document.getElementById("categoryFilter").addEventListener("change", filterProducts);
+  document.getElementById("sortFilter").addEventListener("change", filterProducts);
+  document.getElementById("productGrid").addEventListener("click", addToCart);
   loadProducts();
 });
 
@@ -35,20 +37,12 @@ function deleteComment(commentId) {
 }
 
 async function loadProducts() {
-  const token = localStorage.getItem("token");
   try {
-    const res = await fetch("/api/product/retrieve/all", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const data = await res.json();
-    if (data.success) {
-      allProducts = data.products;
-      renderProducts(allProducts);
-    } else {
-      showError(data.message);
-    }
-  } catch (err) {
-    showError("Failed to load products. Please try again.");
+    const { products } = await shopRequest("/api/product/retrieve/all");
+    allProducts = products;
+    filterProducts();
+  } catch (error) {
+    showError(error.message);
   }
 }
 
@@ -69,8 +63,9 @@ function renderProducts(products) {
   }
 
   grid.innerHTML = products.map((p) => {
-    const stockClass = p.stockQuantity === 0 ? "out" : p.stockQuantity < 20 ? "low" : "";
-    const stockLabel = p.stockQuantity === 0 ? "Out of Stock" : `${p.stockQuantity} in stock`;
+    const stock = Math.floor(Number(p.stockQuantity));
+    const stockClass = stock < 1 ? "out" : stock < 20 ? "low" : "";
+    const stockLabel = stock < 1 ? "Out of Stock" : `${stock} in stock`;
     return `
       <div class="product-card">
         <div class="product-image-wrapper">
@@ -85,9 +80,8 @@ function renderProducts(products) {
             <span class="product-price">S$${parseFloat(p.unitPrice).toFixed(2)}</span>
             <span class="product-stock ${stockClass}">${stockLabel}</span>
           </div>
-          <button class="btn-review" onclick="goToReview(${p.id})">
-            ✍️ Write a Review
-          </button>
+          <button class="btn-review" type="button" data-add-to-cart="${p.id}" ${stock < 1 ? "disabled" : ""}>Add to cart</button>
+          <a class="product-review-link" href="/review/create?productId=${p.id}">Write a Review</a>
           <a class="product-review-link" href="/product/retrieve/detail/?id=${p.id}">View product reviews</a>
         </div>
       </div>`;
@@ -101,7 +95,7 @@ function filterProducts() {
 
   let filtered = allProducts.filter((p) => {
     const matchSearch =
-      p.name.toLowerCase().includes(search) ||
+      (p.name || "").toLowerCase().includes(search) ||
       (p.description && p.description.toLowerCase().includes(search));
     const matchCategory = !category || p.productType === category;
     return matchSearch && matchCategory;
@@ -109,19 +103,30 @@ function filterProducts() {
 
   if (sort === "price-asc") filtered.sort((a, b) => a.unitPrice - b.unitPrice);
   else if (sort === "price-desc") filtered.sort((a, b) => b.unitPrice - a.unitPrice);
-  else if (sort === "name-asc") filtered.sort((a, b) => a.name.localeCompare(b.name));
+  else if (sort === "name-asc") filtered.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 
   renderProducts(filtered);
 }
 
-function goToReview(productId) {
-  const query = new URLSearchParams({ productId });
-  window.location.href = `/review/create?${query}`;
-}
+function addToCart(event) {
+  const button = event.target.closest("[data-add-to-cart]");
+  if (!button) return;
 
-function logout() {
-  localStorage.clear();
-  window.location.href = "/auth/login";
+  const product = allProducts.find((item) => item.id === Number(button.dataset.addToCart));
+  if (!product) return;
+  const items = readCart();
+  const item = items.find((entry) => entry.productId === product.id);
+  const quantity = (item?.quantity || 0) + 1;
+  const status = document.getElementById("cartStatus");
+  if (quantity > Math.floor(Number(product.stockQuantity))) {
+    status.textContent = "The available stock is already in your cart.";
+    return;
+  }
+
+  if (item) item.quantity = quantity;
+  else items.push({ productId: product.id, quantity });
+  saveCart(items);
+  status.textContent = `${product.name || `Product ${product.id}`} added to your cart.`;
 }
 
 function showError(msg) {

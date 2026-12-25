@@ -1,3 +1,4 @@
+import { updateCartCount } from "/shop/cart.js";
 import { signOut } from "/shop/session.js";
 
 function updateNavigation() {
@@ -5,6 +6,7 @@ function updateNavigation() {
   document.getElementById("guestLinks").hidden = signedIn;
   document.getElementById("memberLinks").hidden = !signedIn;
   document.getElementById("adminLink").hidden = localStorage.getItem("role") !== "1";
+  if (signedIn) updateCartCount();
 }
 
 document.getElementById("logout").addEventListener("click", signOut);

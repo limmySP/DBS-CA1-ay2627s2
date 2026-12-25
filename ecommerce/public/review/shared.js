@@ -1,3 +1,7 @@
+import { shopRequest as reviewRequest, startMemberPage } from "/shop/session.js";
+
+export { reviewRequest };
+
 const myReviewsPath = "/review/retrieve/all";
 const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium" });
 
@@ -19,12 +23,6 @@ export function renderReviewDate(element, value) {
   }
 }
 
-function signOut() {
-  localStorage.clear();
-  sessionStorage.removeItem("reviewNotice");
-  window.location.replace("/auth/login");
-}
-
 export function showReviewMessage(message, type = "info") {
   const status = document.getElementById("reviewStatus");
   status.textContent = message;
@@ -32,34 +30,8 @@ export function showReviewMessage(message, type = "info") {
 }
 
 export function startReviewPage(loadPage) {
-  if (!localStorage.getItem("token")) {
-    signOut();
-    return;
-  }
-  document.getElementById("navUsername").textContent = localStorage.getItem("username") || "Member";
-  document.getElementById("logout").addEventListener("click", signOut);
+  if (!startMemberPage()) return;
   loadPage().catch((error) => showReviewMessage(error.message, "error"));
-}
-
-export async function reviewRequest(path, { method = "GET", body } = {}) {
-  const headers = { Authorization: `Bearer ${localStorage.getItem("token")}` };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
-
-  let response;
-  try {
-    response = await fetch(path, { method, headers, body: JSON.stringify(body) });
-  } catch {
-    throw new Error("Could not connect to the shop. Please try again.");
-  }
-  const data = await response.json().catch(() => ({}));
-  if (response.status === 401 || (response.status === 403 && data.message === "Invalid or expired token.")) {
-    signOut();
-    throw new Error("Please sign in again.");
-  }
-  if (!response.ok || !data.success) {
-    throw new Error(data.message || "The request could not be completed. Please try again.");
-  }
-  return data;
 }
 
 export async function getSelectedReview() {
