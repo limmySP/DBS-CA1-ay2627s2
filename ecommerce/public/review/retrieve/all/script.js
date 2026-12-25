@@ -1,25 +1,17 @@
-import { reviewRequest, showReviewMessage, startReviewPage } from "/review/shared.js";
-
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+import { renderRating, renderReviewDate, reviewRequest, showReviewMessage, startReviewPage } from "/review/shared.js";
 
 function renderReview(template, review) {
   const card = template.content.cloneNode(true);
   const productName = review.productName || `Product ${review.productId}`;
   card.querySelector("[data-product]").textContent = productName;
-  card.querySelector("[data-rating]").textContent = `${review.rating} out of 5`;
+  card.querySelector("[data-id]").textContent = `Review ID ${review.id}`;
   card.querySelector("[data-text]").textContent = review.reviewText;
-
-  const date = new Date(review.updatedAt);
-  if (review.updatedAt && Number.isFinite(date.getTime())) {
-    const time = card.querySelector("time");
-    time.dateTime = date.toISOString();
-    time.textContent = dateFormat.format(date);
-    card.querySelector("[data-date]").hidden = false;
-  }
+  renderRating(card.querySelector("[data-rating]"), review.rating);
+  renderReviewDate(card.querySelector("[data-date]"), review.updatedAt);
 
   const editLink = card.querySelector("[data-edit]");
   editLink.href = `/review/update?id=${review.id}`;
-  editLink.setAttribute("aria-label", `Edit review for ${productName}`);
+  editLink.setAttribute("aria-label", `Update review for ${productName}`);
   const deleteLink = card.querySelector("[data-delete]");
   deleteLink.href = `/review/delete?id=${review.id}`;
   deleteLink.setAttribute("aria-label", `Delete review for ${productName}`);

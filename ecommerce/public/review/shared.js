@@ -1,4 +1,23 @@
 const myReviewsPath = "/review/retrieve/all";
+const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium" });
+
+export function renderRating(element, rating) {
+  const stars = document.createElement("span");
+  stars.className = "review-stars";
+  stars.setAttribute("aria-hidden", "true");
+  stars.textContent = "★".repeat(rating) + "☆".repeat(5 - rating);
+  element.replaceChildren(stars, `${rating} out of 5`);
+}
+
+export function renderReviewDate(element, value) {
+  const date = new Date(value);
+  if (value && Number.isFinite(date.getTime())) {
+    const time = element.querySelector("time");
+    time.dateTime = date.toISOString();
+    time.textContent = dateTimeFormat.format(date);
+    element.hidden = false;
+  }
+}
 
 function signOut() {
   localStorage.clear();

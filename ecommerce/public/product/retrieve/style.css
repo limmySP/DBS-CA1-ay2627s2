@@ -276,6 +276,14 @@ body {
   transform: translateY(-1px);
 }
 
+.product-review-link {
+  display: block;
+  margin-top: 10px;
+  color: #0f4c75;
+  text-align: center;
+  font-size: 0.88rem;
+}
+
 /* Skeleton */
 .skeleton {
   background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);

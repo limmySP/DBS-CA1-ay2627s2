@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Edit Review | HydroMax Shop</title>
+  <title>Update Review | HydroMax Shop</title>
   <link rel="stylesheet" href="/product/retrieve/style.css">
   <link rel="stylesheet" href="/review/style.css">
 </head>
@@ -19,13 +19,14 @@
     </div>
   </nav>
   <header class="page-header review-header">
-    <div class="review-title"><h1>Edit Review</h1></div>
+    <div class="review-title"><h1>Update Review</h1></div>
   </header>
   <main class="review-main">
     <p id="reviewStatus" class="review-status" role="status"></p>
     <form class="review-panel review-form" id="reviewForm" hidden>
       <fieldset>
         <h2 id="productName"></h2>
+        <p class="review-date" id="reviewId"></p>
         <div class="review-field">
           <label for="rating">Rating</label>
           <select id="rating" name="rating" required>
@@ -41,7 +42,7 @@
           <textarea id="reviewText" name="reviewText" rows="5" required></textarea>
         </div>
         <div class="review-actions">
-          <button type="submit" class="review-action primary">Save changes</button>
+          <button type="submit" class="review-action primary">Update review</button>
           <a class="review-action" href="/review/retrieve/all">Cancel</a>
         </div>
       </fieldset>

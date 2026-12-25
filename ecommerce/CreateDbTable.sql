@@ -7,6 +7,7 @@
 -- DROP EXISTING TABLES (for clean setup)
 -- ============================================
 
+DROP TABLE IF EXISTS public.review_comment CASCADE;
 DROP TABLE IF EXISTS public.review CASCADE;
 DROP TABLE IF EXISTS public.sale_order_item CASCADE;
 DROP TABLE IF EXISTS public.sale_order CASCADE;
@@ -81,3 +82,19 @@ CREATE TABLE public.review (
 
 CREATE INDEX idx_review_product_updated_at
     ON public.review (product_id, updated_at DESC);
+
+CREATE TABLE public.review_comment (
+    id SERIAL PRIMARY KEY,
+    review_id INTEGER NOT NULL,
+    member_id INTEGER NOT NULL,
+    parent_comment_id INTEGER,
+    comment_text TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_comment_review FOREIGN KEY (review_id) REFERENCES public.review(id) ON DELETE CASCADE,
+    CONSTRAINT fk_comment_member FOREIGN KEY (member_id) REFERENCES public.member(id),
+    CONSTRAINT uq_comment_review_id UNIQUE (review_id, id),
+    CONSTRAINT fk_comment_parent FOREIGN KEY (review_id, parent_comment_id)
+        REFERENCES public.review_comment(review_id, id),
+    CONSTRAINT ck_comment_parent CHECK (parent_comment_id <> id),
+    CONSTRAINT ck_comment_text CHECK (comment_text ~ '[^[:space:]]')
+);

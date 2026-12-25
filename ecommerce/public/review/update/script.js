@@ -6,6 +6,7 @@ startReviewPage(async () => {
   const form = document.getElementById("reviewForm");
 
   document.getElementById("productName").textContent = review.productName || `Product ${review.productId}`;
+  document.getElementById("reviewId").textContent = `Review ID ${review.id}`;
   document.getElementById("rating").value = review.rating;
   document.getElementById("reviewText").value = review.reviewText;
 

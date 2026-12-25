@@ -109,6 +109,23 @@ BEGIN
 END;
 ' LANGUAGE plpgsql;
 
+CREATE OR REPLACE FUNCTION public.get_comments(p_review_id INTEGER)
+RETURNS TABLE (
+    id INTEGER,
+    parent_comment_id INTEGER,
+    member_username CHARACTER VARYING,
+    comment_text TEXT,
+    created_at TIMESTAMP WITH TIME ZONE
+)
+STABLE
+BEGIN ATOMIC
+    SELECT c.id, c.parent_comment_id, m.username, c.comment_text, c.created_at
+    FROM public.review_comment AS c
+    JOIN public.member AS m ON m.id = c.member_id
+    WHERE c.review_id = p_review_id
+    ORDER BY c.created_at, c.id;
+END;
+
 CREATE OR REPLACE FUNCTION public.delete_review(p_member_id INTEGER, p_review_id INTEGER)
 RETURNS INTEGER
 AS '

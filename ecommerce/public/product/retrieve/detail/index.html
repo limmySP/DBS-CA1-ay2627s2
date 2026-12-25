@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Reviews | HydroMax Shop</title>
+  <link rel="stylesheet" href="/product/retrieve/style.css">
+  <link rel="stylesheet" href="/review/style.css">
+</head>
+<body>
+  <nav class="navbar review-nav" aria-label="Shop navigation">
+    <a class="nav-brand" href="/">HydroMax Shop</a>
+    <div class="nav-links">
+      <span class="nav-welcome" id="navUsername"></span>
+      <a class="nav-link" href="/product/retrieve">Products</a>
+      <a class="nav-link" href="/review/retrieve/all">My Reviews</a>
+      <button type="button" class="btn-logout" id="logout">Logout</button>
+    </div>
+  </nav>
+  <header class="page-header review-header">
+    <div class="review-title"><h1>Product Reviews</h1></div>
+  </header>
+  <main class="review-main">
+    <p id="reviewStatus" class="review-status" role="status"></p>
+    <section class="review-panel product-details" id="productDetails" hidden>
+      <h2 id="productName"></h2>
+      <img id="productImage" class="review-product-image" alt="" hidden>
+      <p id="productDescription"></p>
+      <dl>
+        <div><dt>Unit price</dt><dd id="productPrice"></dd></div>
+        <div><dt>Country</dt><dd id="productCountry"></dd></div>
+        <div><dt>Product type</dt><dd id="productType"></dd></div>
+        <div><dt>Manufactured on</dt><dd id="productManufacturedOn"></dd></div>
+      </dl>
+      <a class="review-action primary" id="writeReview">Write a review</a>
+    </section>
+    <p class="review-panel" id="emptyReviews" hidden>No reviews for this product yet.</p>
+    <div class="review-list" id="reviewList"></div>
+    <template id="reviewCard">
+      <article class="review-card">
+        <div class="review-card-header">
+          <h2 data-author></h2>
+          <p class="review-rating" data-rating></p>
+        </div>
+        <p class="review-date" data-date hidden>Last updated <time></time></p>
+        <p class="review-text" data-text></p>
+        <section class="review-comments">
+          <h3>Comments</h3>
+          <p class="review-hint" data-empty-comments>No comments yet.</p>
+          <ul class="review-comment-list" data-comments></ul>
+        </section>
+      </article>
+    </template>
+    <template id="reviewComment">
+      <li>
+        <strong data-author></strong>
+        <p class="review-text" data-text></p>
+        <ul class="review-comment-list" data-replies hidden></ul>
+      </li>
+    </template>
+  </main>
+  <script type="module" src="/product/retrieve/detail/script.js"></script>
+</body>
+</html>

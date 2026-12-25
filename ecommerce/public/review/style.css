@@ -177,6 +177,11 @@
   font-weight: 600;
 }
 
+.review-stars {
+  margin-right: 8px;
+  letter-spacing: 0.08em;
+}
+
 .review-text {
   margin-block: 12px;
   white-space: pre-wrap;
@@ -189,6 +194,49 @@
 
 .review-confirmation {
   margin-block: 16px;
+}
+
+.product-details {
+  margin-bottom: 16px;
+}
+
+.product-details dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-block: 16px;
+}
+
+.product-details dt,
+.review-comments h3 {
+  color: #173a56;
+  font-weight: 600;
+}
+
+.review-product-image {
+  width: min(160px, 100%);
+  max-height: 160px;
+  margin-top: 10px;
+  object-fit: contain;
+}
+
+.review-comments {
+  padding-top: 12px;
+  border-top: 1px solid #dce5ee;
+}
+
+.review-comment-list {
+  margin-top: 8px;
+  list-style: none;
+}
+
+.review-comment-list .review-comment-list {
+  padding-left: 12px;
+  border-left: 2px solid #dce5ee;
+}
+
+.review-comment-list .review-text {
+  margin-block: 4px 8px;
 }
 
 @media (max-width: 560px) {

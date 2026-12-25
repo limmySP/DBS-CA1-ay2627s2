@@ -88,6 +88,7 @@ function renderProducts(products) {
           <button class="btn-review" onclick="goToReview(${p.id})">
             ✍️ Write a Review
           </button>
+          <a class="product-review-link" href="/product/retrieve/detail/?id=${p.id}">View product reviews</a>
         </div>
       </div>`;
   }).join("");

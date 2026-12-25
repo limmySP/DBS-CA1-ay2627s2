@@ -13,7 +13,8 @@ startReviewPage(async () => {
   }
 
   for (const product of products) {
-    const option = new Option(product.name || `Product ${product.id}`, product.id);
+    const name = product.name || "Product";
+    const option = new Option(`${name} (#${product.id})`, product.id);
     productSelect.add(option);
   }
   if (products.some((product) => String(product.id) === selectedProductId)) {

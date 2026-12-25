@@ -7,8 +7,10 @@ The application uses Node.js, npm, and PostgreSQL. Use pgAdmin or another Postgr
 1. Create a local PostgreSQL database named `ecommerce`.
 2. Connect to `ecommerce` and run [`ecommerce/CreateDbTable.sql`](ecommerce/CreateDbTable.sql). Use a new database because this script drops and recreates the application tables.
 3. Run [`ecommerce/SeedData.sql`](ecommerce/SeedData.sql) in the same database to load the demo accounts, products, and orders.
-4. Run [`ecommerce/functions_&_stored_procedures.sql`](ecommerce/functions_%26_stored_procedures.sql) in the same database to install the review functions. For an existing database with the review table, run this file directly to update the functions while keeping your data.
-5. In pgAdmin, refresh **Schemas → public → Tables** to inspect the schema and data. The `review` table starts empty.
+4. Run [`ecommerce/functions_&_stored_procedures.sql`](ecommerce/functions_%26_stored_procedures.sql) in the same database to install the functions.
+5. In pgAdmin, refresh **Schemas → public → Tables** to inspect the schema and data. The `review` and `review_comment` tables start empty.
+
+For an existing database that already has `review`, run the `CREATE TABLE public.review_comment` statement at the end of `CreateDbTable.sql` if that table is missing. Then rerun the functions file. This keeps the existing data.
 
 ## Run the application
 
@@ -36,3 +38,9 @@ Send `Authorization: Bearer <token>` with each request. Sign in using `POST /api
 | `DELETE /api/review/delete/:id` | | `200` with the deleted review `id` |
 
 For a demo with the seed data, sign in as `johnsmith` and create a review with `{"productId": 1, "rating": 5, "reviewText": "Keeps my water cold."}`.
+
+## Review design
+
+A member can leave one review per product. Any completed order containing the product qualifies. This lets a repeat buyer update their existing review and gives each member one rating per product.
+
+Each comment belongs to a review. Replies reference another comment in the same review. Removing a review deletes its comments and replies through the review foreign key.
