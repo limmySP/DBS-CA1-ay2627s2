@@ -90,6 +90,7 @@ CREATE TABLE public.review_comment (
     parent_comment_id INTEGER,
     comment_text TEXT NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP WITH TIME ZONE,
     CONSTRAINT fk_comment_review FOREIGN KEY (review_id) REFERENCES public.review(id) ON DELETE CASCADE,
     CONSTRAINT fk_comment_member FOREIGN KEY (member_id) REFERENCES public.member(id),
     CONSTRAINT uq_comment_review_id UNIQUE (review_id, id),

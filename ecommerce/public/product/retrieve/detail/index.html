@@ -47,6 +47,8 @@
         <p class="review-text" data-text></p>
         <section class="review-comments">
           <h3>Comments</h3>
+          <button type="button" class="review-action" data-add-comment hidden>Add comment</button>
+          <div data-form-slot></div>
           <p class="review-hint" data-empty-comments>No comments yet.</p>
           <ul class="review-comment-list" data-comments></ul>
         </section>
@@ -56,8 +58,27 @@
       <li>
         <strong data-author></strong>
         <p class="review-text" data-text></p>
+        <div class="review-actions">
+          <button type="button" class="review-action" data-reply hidden>Reply</button>
+          <button type="button" class="review-action danger-link" data-delete-comment hidden>Delete comment</button>
+        </div>
+        <div data-form-slot></div>
         <ul class="review-comment-list" data-replies hidden></ul>
       </li>
+    </template>
+    <template id="commentForm">
+      <form class="comment-form review-form">
+        <fieldset>
+          <label class="review-field">
+            <span data-comment-label>Comment</span>
+            <textarea name="commentText" rows="3" required></textarea>
+          </label>
+          <div class="review-actions">
+            <button class="review-action primary" type="submit">Post</button>
+            <button class="review-action" type="button" data-cancel>Cancel</button>
+          </div>
+        </fieldset>
+      </form>
     </template>
   </main>
   <script type="module" src="/product/retrieve/detail/script.js"></script>

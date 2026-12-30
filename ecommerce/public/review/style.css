@@ -107,6 +107,10 @@
   background: #edf5fc;
 }
 
+.review-action[hidden] {
+  display: none;
+}
+
 .review-action.primary {
   border-color: #175e91;
   background: #175e91;
@@ -211,6 +215,11 @@
 .review-comments h3 {
   color: #173a56;
   font-weight: 600;
+}
+
+.review-comments [data-add-comment],
+.comment-form {
+  margin-block: 8px;
 }
 
 .review-product-image {

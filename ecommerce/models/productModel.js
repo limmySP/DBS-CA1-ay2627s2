@@ -16,7 +16,7 @@ const getProductWithReviews = async (id) => {
 
   // Put each review's comments in an array so the page can display them together.
   const reviews = await query(
-    `SELECT r.id, r.rating, r.review_text, r.updated_at,
+    `SELECT r.id, r.member_id, r.rating, r.review_text, r.updated_at,
             m.username AS member_username,
             COALESCE((
                 SELECT jsonb_agg(c ORDER BY c.created_at, c.id)

@@ -1,3 +1,6 @@
+-- Add the deletion marker when installing these functions on an existing database.
+ALTER TABLE public.review_comment ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE;
+
 CREATE OR REPLACE FUNCTION public.create_review(
     p_member_id INTEGER,
     p_product_id INTEGER,
@@ -119,7 +122,9 @@ RETURNS TABLE (
 )
 STABLE
 BEGIN ATOMIC
-    SELECT c.id, c.parent_comment_id, m.username, c.comment_text, c.created_at
+    SELECT c.id, c.parent_comment_id,
+           CASE WHEN c.deleted_at IS NULL THEN m.username END,
+           c.comment_text, c.created_at
     FROM public.review_comment AS c
     JOIN public.member AS m ON m.id = c.member_id
     WHERE c.review_id = p_review_id
@@ -146,5 +151,85 @@ BEGIN
     END IF;
 
     RAISE EXCEPTION USING ERRCODE = ''RV404'', MESSAGE = ''Review not found.'';
+END;
+' LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION public.create_comment(
+    p_member_id INTEGER,
+    p_review_id INTEGER,
+    p_comment_text TEXT,
+    p_parent_comment_id INTEGER DEFAULT NULL
+)
+RETURNS INTEGER
+AS '
+DECLARE
+    review_author INTEGER;
+    parent_author INTEGER;
+    new_comment_id INTEGER;
+BEGIN
+    IF p_review_id IS NULL OR p_review_id <= 0 THEN
+        RAISE EXCEPTION USING ERRCODE = ''RV400'', MESSAGE = ''A valid review ID is required.'';
+    END IF;
+
+    IF p_comment_text IS NULL OR p_comment_text !~ ''[^[:space:]]'' THEN
+        RAISE EXCEPTION USING ERRCODE = ''RV400'', MESSAGE = ''Enter a comment first.'';
+    END IF;
+
+    SELECT member_id INTO review_author
+    FROM public.review WHERE id = p_review_id
+    FOR KEY SHARE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = ''RV404'', MESSAGE = ''Review not found.'';
+    END IF;
+
+    IF p_parent_comment_id IS NULL THEN
+        IF p_member_id = review_author THEN
+            RAISE EXCEPTION USING ERRCODE = ''RV403'', MESSAGE = ''You can only reply to other members on your own review.'';
+        END IF;
+    ELSE
+        SELECT member_id INTO parent_author
+        FROM public.review_comment
+        WHERE id = p_parent_comment_id AND review_id = p_review_id AND deleted_at IS NULL
+        FOR SHARE;
+
+        IF NOT FOUND THEN
+            RAISE EXCEPTION USING ERRCODE = ''RV404'', MESSAGE = ''The comment you are replying to is unavailable.'';
+        END IF;
+        IF p_member_id = review_author AND p_member_id = parent_author THEN
+            RAISE EXCEPTION USING ERRCODE = ''RV403'', MESSAGE = ''You can only reply to other members on your own review.'';
+        END IF;
+    END IF;
+
+    INSERT INTO public.review_comment (review_id, member_id, parent_comment_id, comment_text)
+    VALUES (p_review_id, p_member_id, p_parent_comment_id, p_comment_text)
+    RETURNING id INTO new_comment_id;
+
+    RETURN new_comment_id;
+END;
+' LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION public.delete_comment(p_member_id INTEGER, p_comment_id INTEGER)
+RETURNS INTEGER
+AS '
+BEGIN
+    IF p_comment_id IS NULL OR p_comment_id <= 0 THEN
+        RAISE EXCEPTION USING ERRCODE = ''RV400'', MESSAGE = ''A valid comment ID is required.'';
+    END IF;
+
+    -- Keep a placeholder so replies from other members stay in the thread.
+    UPDATE public.review_comment
+    SET comment_text = ''Comment deleted.'', deleted_at = CURRENT_TIMESTAMP
+    WHERE id = p_comment_id AND member_id = p_member_id AND deleted_at IS NULL;
+
+    IF FOUND THEN
+        RETURN p_comment_id;
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM public.review_comment WHERE id = p_comment_id AND deleted_at IS NULL) THEN
+        RAISE EXCEPTION USING ERRCODE = ''RV403'', MESSAGE = ''You can only delete your own comments.'';
+    END IF;
+
+    RAISE EXCEPTION USING ERRCODE = ''RV404'', MESSAGE = ''Comment not found.'';
 END;
 ' LANGUAGE plpgsql;

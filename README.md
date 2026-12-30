@@ -45,4 +45,4 @@ For a demo with the seed data, sign in as `johnsmith` and create a review with `
 
 A member can leave one review per product. Any completed order containing the product qualifies. This lets a repeat buyer update their existing review and gives each member one rating per product.
 
-Each comment belongs to a review. Replies reference another comment in the same review. Removing a review deletes its comments and replies through the review foreign key.
+Each comment belongs to a review. Replies reference another comment in the same review. A review author can reply to other members on their review. Deleting your own comment leaves a placeholder for its replies. Removing a review deletes its whole comment thread through the review foreign key.
