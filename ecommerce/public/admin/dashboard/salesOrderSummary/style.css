@@ -39,6 +39,8 @@ body {
 
 .nav-icon { font-size: 1.4rem; }
 
+.category-panel { margin-top: 16px; }
+
 .nav-links {
   display: flex;
   align-items: center;

@@ -1,20 +1,8 @@
 const reviewModel = require("../models/reviewModel");
-
-const reviewErrorStatus = { RV400: 400, RV403: 403, RV404: 404, RV409: 409 };
+const { sendDatabaseError } = require("./databaseError");
 
 const sendReviewError = (res, error) => {
-  const status = reviewErrorStatus[error.code];
-  if (status) {
-    return res.status(status).json({ success: false, message: error.message });
-  }
-  if (error.code === "22P02" || error.code === "22003") {
-    return res.status(400).json({ success: false, message: "IDs and ratings must be valid whole numbers." });
-  }
-  if (error.code === "22021") {
-    return res.status(400).json({ success: false, message: "Review text contains an invalid character." });
-  }
-  console.error(error);
-  return res.status(500).json({ success: false, message: "Server error." });
+  return sendDatabaseError(res, error, "IDs and ratings must be valid whole numbers.", "Review text contains an invalid character.");
 };
 
 const createReview = async (req, res) => {
@@ -31,6 +19,15 @@ const getReviews = async (req, res) => {
   try {
     const reviews = await reviewModel.getReviews(req.user.id);
     res.json({ success: true, reviews });
+  } catch (error) {
+    sendReviewError(res, error);
+  }
+};
+
+const getReviewableProducts = async (req, res) => {
+  try {
+    const products = await reviewModel.getReviewableProducts(req.user.id);
+    res.json({ success: true, products });
   } catch (error) {
     sendReviewError(res, error);
   }
@@ -55,4 +52,4 @@ const deleteReview = async (req, res) => {
   }
 };
 
-module.exports = { createReview, getReviews, updateReview, deleteReview };
+module.exports = { createReview, getReviews, getReviewableProducts, updateReview, deleteReview };

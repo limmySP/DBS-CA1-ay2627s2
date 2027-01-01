@@ -46,3 +46,7 @@ For a demo with the seed data, sign in as `johnsmith` and create a review with `
 A member can leave one review per product. Any completed order containing the product qualifies. This lets a repeat buyer update their existing review and gives each member one rating per product.
 
 Each comment belongs to a review. Replies reference another comment in the same review. A review author can reply to other members on their review. Deleting your own comment leaves a placeholder for its replies. Removing a review deletes its whole comment thread through the review foreign key.
+
+## Sales dashboard
+
+Sign in with the demo admin account to open **Sales Order Summary**. Leave the dates blank to include the seeded orders. Use the filters together to narrow the orders and category results. Revenue and average order value use completed orders. Export CSV downloads the matching order rows.

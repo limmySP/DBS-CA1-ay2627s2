@@ -16,7 +16,7 @@
     </a>
     <div class="nav-links">
       <span class="nav-welcome">Admin: <strong id="navUsername">Admin</strong></span>
-      <button class="btn-logout" onclick="logout()">Logout</button>
+      <button class="btn-logout" type="button" id="logout">Logout</button>
     </div>
   </nav>
 
@@ -59,7 +59,7 @@
           <p class="page-subtitle">Filter, sort and analyse sales data across all orders</p>
         </div>
         <div class="title-actions">
-          <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+          <button class="btn-export" type="button" id="exportSummary" disabled>⬇ Export CSV</button>
         </div>
       </div>
 
@@ -76,7 +76,7 @@
           <div class="stat-icon" style="background:#d4edda;">💰</div>
           <div class="stat-info">
             <div class="stat-value" id="statTotalRevenue">–</div>
-            <div class="stat-label">Total Revenue</div>
+            <div class="stat-label">Completed Revenue</div>
           </div>
         </div>
         <div class="stat-card">
@@ -90,7 +90,7 @@
           <div class="stat-icon" style="background:#f8d7da;">📈</div>
           <div class="stat-info">
             <div class="stat-value" id="statAvgOrder">–</div>
-            <div class="stat-label">Avg Order Value</div>
+            <div class="stat-label">Avg Completed Order</div>
           </div>
         </div>
       </div>
@@ -101,14 +101,14 @@
           <h2 class="filter-panel-title">
             <span>🔍</span> Filter &amp; Sort
           </h2>
-          <button class="btn-reset" onclick="resetFilters()">↺ Reset Filters</button>
+          <button class="btn-reset" type="button" id="resetFilters">↺ Reset Filters</button>
         </div>
 
         <div class="filter-grid">
 
           <!-- Start Date -->
           <div class="filter-group">
-            <label class="filter-label">Start Date</label>
+            <label class="filter-label" for="startDate">Start Date</label>
             <input
               type="date"
               id="startDate"
@@ -118,7 +118,7 @@
 
           <!-- End Date -->
           <div class="filter-group">
-            <label class="filter-label">End Date</label>
+            <label class="filter-label" for="endDate">End Date</label>
             <input
               type="date"
               id="endDate"
@@ -128,7 +128,7 @@
 
           <!-- Product Category -->
           <div class="filter-group">
-            <label class="filter-label">Product Category</label>
+            <label class="filter-label" for="productCategory">Product Category</label>
             <select id="productCategory" class="filter-input">
               <option value="">All Categories</option>
               <option value="Classic Bottle">Classic Bottle</option>
@@ -149,7 +149,7 @@
 
           <!-- Sort By -->
           <div class="filter-group">
-            <label class="filter-label">Sort By</label>
+            <label class="filter-label" for="sortBy">Sort By</label>
             <select id="sortBy" class="filter-input">
               <option value="order_date">Order Date (Latest First)</option>
               <option value="total_amount">Total Amount (Highest First)</option>
@@ -160,7 +160,7 @@
 
           <!-- Gender (bonus filter) -->
           <div class="filter-group">
-            <label class="filter-label">Gender</label>
+            <label class="filter-label" for="genderFilter">Gender</label>
             <select id="genderFilter" class="filter-input">
               <option value="">All Genders</option>
               <option value="M">Male</option>
@@ -170,7 +170,7 @@
 
           <!-- Status Filter -->
           <div class="filter-group">
-            <label class="filter-label">Order Status</label>
+            <label class="filter-label" for="statusFilter">Order Status</label>
             <select id="statusFilter" class="filter-input">
               <option value="">All Statuses</option>
               <option value="COMPLETED">Completed</option>
@@ -183,20 +183,20 @@
 
         <!-- Search Button -->
         <div class="filter-actions">
-          <button class="btn-search" onclick="loadSummary()">
+          <button class="btn-search" type="button" id="searchSummary">
             🔍 Search
           </button>
         </div>
       </div>
 
       <!-- Message -->
-      <div id="message" class="message hidden"></div>
+      <div id="message" class="message error" role="status" hidden></div>
 
       <!-- Results Table -->
       <div class="table-panel">
         <div class="table-panel-header">
           <h2 class="table-panel-title">📋 Results</h2>
-          <span class="table-count" id="resultCount">No data loaded</span>
+          <span class="table-count" id="resultCount" aria-live="polite">No data loaded</span>
         </div>
 
         <div class="table-wrapper">
@@ -229,6 +229,17 @@
         </div>
       </div>
 
+      <section class="table-panel category-panel">
+        <div class="table-panel-header">
+          <h2 class="table-panel-title">Sales by Category</h2>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Orders</th><th>Units</th><th>Completed Revenue</th></tr></thead>
+            <tbody id="categoryTableBody"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -236,6 +247,6 @@
     <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1 · Admin Panel</p>
   </footer>
 
-  <script src="script.js"></script>
+  <script type="module" src="/admin/dashboard/salesOrderSummary/script.js"></script>
 </body>
 </html>

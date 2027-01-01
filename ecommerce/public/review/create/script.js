@@ -6,9 +6,9 @@ startReviewPage(async () => {
   const selectedProductId = new URLSearchParams(window.location.search).get("productId");
 
   showReviewMessage("Loading products…");
-  const { products } = await reviewRequest("/api/product/retrieve/all");
+  const { products } = await reviewRequest("/api/review/eligible-products");
   if (products.length === 0) {
-    showReviewMessage("There are no products to review.");
+    showReviewMessage("You have no unreviewed products from completed orders.");
     return;
   }
 
@@ -34,5 +34,6 @@ startReviewPage(async () => {
     successMessage: "Your review was posted.",
   });
   form.querySelector("fieldset").disabled = false;
-  showReviewMessage("");
+  const unavailableProduct = selectedProductId && !productSelect.value;
+  showReviewMessage(unavailableProduct ? "Choose an eligible product from the list." : "");
 });

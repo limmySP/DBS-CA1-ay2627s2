@@ -1,121 +1,121 @@
-// Basic instructions are provided to guide students.
-// Students are required to implement any additional code deem necessary
-// for their app to work.
-document.addEventListener("DOMContentLoaded", () => {
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
+import { shopRequest, startMemberPage } from "/shop/session.js";
 
-  // Redirect non-admins away
-  if (!token || parseInt(role) !== 1) {
-    window.location.href = "/auth/login";
-    return;
+const endpoint = "/api/admin/dashboard/salesOrderSummary";
+const filterNames = {
+  startDate: "startDate",
+  endDate: "endDate",
+  productCategory: "productType",
+  sortBy: "sortBy",
+  genderFilter: "gender",
+  statusFilter: "status",
+};
+const currency = new Intl.NumberFormat("en-SG", { style: "currency", currency: "SGD" });
+const dates = new Intl.DateTimeFormat("en-SG", { dateStyle: "medium" });
+const searchButton = document.getElementById("searchSummary");
+const resetButton = document.getElementById("resetFilters");
+const exportButton = document.getElementById("exportSummary");
+const message = document.getElementById("message");
+const resultCount = document.getElementById("resultCount");
+const orderBody = document.getElementById("summaryTableBody");
+const categoryBody = document.getElementById("categoryTableBody");
+let shownRows = [];
+
+function addRow(body, values) {
+  const row = body.insertRow();
+  for (const value of values) {
+    row.insertCell().textContent = value ?? "";
+  }
+}
+
+function showEmpty(body, columns, text) {
+  const cell = body.insertRow().insertCell();
+  cell.colSpan = columns;
+  cell.className = "table-placeholder";
+  cell.textContent = text;
+}
+
+function orderValues(row) {
+  return [
+    "#" + row.orderId, dates.format(new Date(row.orderDatetime)),
+    row.customerName, row.gender, row.productId === null ? "No items" : row.productName, row.productType,
+    row.quantity, row.unitPrice === null ? "" : currency.format(row.unitPrice), currency.format(row.totalAmount), row.status,
+  ];
+}
+
+function showReport({ rows, summary, categories }) {
+  shownRows = rows;
+  orderBody.replaceChildren();
+  categoryBody.replaceChildren();
+  for (const row of rows) addRow(orderBody, orderValues(row));
+  for (const row of categories) {
+    addRow(categoryBody, [row.productType, row.orderCount, row.units, currency.format(row.revenue)]);
+  }
+  if (rows.length === 0) showEmpty(orderBody, 10, "No orders match these filters.");
+  if (categories.length === 0) showEmpty(categoryBody, 4, "No sales in these categories.");
+
+  resultCount.textContent = rows.length + (rows.length === 1 ? " row" : " rows");
+  document.getElementById("statTotalOrders").textContent = summary.totalOrders;
+  document.getElementById("statTotalCustomers").textContent = summary.totalCustomers;
+  document.getElementById("statTotalRevenue").textContent = currency.format(summary.totalRevenue);
+  document.getElementById("statAvgOrder").textContent = currency.format(summary.averageOrderValue);
+}
+
+async function loadSummary() {
+  const params = new URLSearchParams();
+  for (const [id, name] of Object.entries(filterNames)) {
+    const value = document.getElementById(id).value;
+    if (value) params.set(name, value);
   }
 
-  const username = localStorage.getItem("username") || "Admin";
-  document.getElementById("navUsername").textContent = username;
-
-  // Set default date range: last 6 months to today
-  const today = new Date();
-  const sixMonthsAgo = new Date();
-  sixMonthsAgo.setMonth(today.getMonth() - 6);
-
-  document.getElementById("endDate").value = formatDate(today);
-  document.getElementById("startDate").value = formatDate(sixMonthsAgo);
-});
-
-function formatDate(date) {
-  return date.toISOString().split("T")[0];
-}
-
-// =============================================================
-// TODO: Implement this function to load the sales order summary
-// This function should:
-// 1. Read the filter values from the form
-// 2. Send a GET request to the API endpoint with the filters
-// 3. Display the results in the table 
-// 4. Update the stat cards with the summary data
-// =============================================================
-async function loadSummary() {
-// TODO: Students to implement this function  
-}
-
-// =============================================================
-// TODO: Implement this function to render the table
-// This function should:
-// 1. Accept an array of rows as a parameter
-// 2. Loop through the rows and generate HTML table rows
-// 3. Dispaly the rows in the table body
-// =============================================================
-function renderTable(rows) {
-// TODO: Students to implement this function
-}
-
-// =============================================================
-// TODO: Implement this function to update the stat cards
-// This function should:
-// 1. Accept an array of rows as a parameter
-// 2. Calculate the total orders, total revenue, total customers
-//    and average order value 
-// 3. Display the values in the stat cards
-// =============================================================
-function updateStatCards(rows) {
-// TODO: Students to implement this function
-}
-
-function clearTable() {
-  const tbody = document.getElementById("summaryTableBody");
-  const countEl = document.getElementById("resultCount");
-  countEl.textContent = "No data loaded";
-  tbody.innerHTML = `
-    <tr>
-      <td colspan="10" class="table-placeholder">
-        <div class="placeholder-content">
-          <div class="placeholder-icon">📊</div>
-          <p>Use the filters above and click <strong>Search</strong> to load data.</p>
-        </div>
-      </td>
-    </tr>`;
-
-  // Reset stat cards
-  ["statTotalOrders", "statTotalRevenue", "statTotalCustomers", "statAvgOrder"]
-    .forEach((id) => {
-      document.getElementById(id).textContent = "–";
-    });
+  searchButton.disabled = true;
+  resetButton.disabled = true;
+  exportButton.disabled = true;
+  message.hidden = true;
+  resultCount.textContent = "Loading...";
+  try {
+    const report = await shopRequest(endpoint + "?" + params);
+    showReport(report);
+  } catch (error) {
+    message.textContent = error.message;
+    message.hidden = false;
+    resultCount.textContent = "Search failed";
+  } finally {
+    searchButton.disabled = false;
+    resetButton.disabled = false;
+    exportButton.disabled = shownRows.length === 0;
+  }
 }
 
 function resetFilters() {
-  const today = new Date();
-  const sixMonthsAgo = new Date();
-  sixMonthsAgo.setMonth(today.getMonth() - 6);
-
-  document.getElementById("startDate").value = formatDate(sixMonthsAgo);
-  document.getElementById("endDate").value = formatDate(today);
-  document.getElementById("productCategory").value = "";
-  document.getElementById("sortBy").value = "order_date";
-  document.getElementById("genderFilter").value = "";
-  document.getElementById("statusFilter").value = "";
-
-  clearTable();
-  document.getElementById("message").className = "message hidden";
+  for (const id of Object.keys(filterNames)) {
+    document.getElementById(id).value = id === "sortBy" ? "order_date" : "";
+  }
+  loadSummary();
 }
 
-// =============================================================
-// TODO: Implement this function to export the table as CSV
-// This function should:
-// 1. Read the table rows from the HTML table
-// 2. Convert the rows to CSV format
-// 3. Trigger a file download
-// =============================================================
-function exportCSV() {
-// Optional: Students to implement this function 
+function csvCell(value) {
+  let text = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"', '""') + '"';
 }
 
-function showMessage(el, msg, type) {
-  el.textContent = msg;
-  el.className = `message ${type}`;
+function exportCsv() {
+  const headings = Array.from(document.querySelectorAll("#summaryTable th"), (cell) => cell.textContent);
+  const lines = [headings, ...shownRows.map(orderValues)];
+  const csv = lines.map((line) => line.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "sales-order-summary.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function logout() {
-  localStorage.clear();
-  window.location.href = "/auth/login";
+if (localStorage.getItem("role") !== "1") {
+  window.location.replace("/auth/login");
+} else if (startMemberPage()) {
+  searchButton.addEventListener("click", loadSummary);
+  resetButton.addEventListener("click", resetFilters);
+  exportButton.addEventListener("click", exportCsv);
+  loadSummary();
 }

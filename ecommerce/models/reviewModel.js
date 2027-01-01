@@ -14,6 +14,11 @@ const getReviews = async (memberId) => {
   return rows;
 };
 
+const getReviewableProducts = async (memberId) => {
+  const { rows } = await query("SELECT * FROM public.get_reviewable_products($1)", [memberId]);
+  return rows;
+};
+
 const updateReview = async (memberId, reviewId, rating, reviewText) => {
   const { rows } = await query("SELECT * FROM public.update_review($1, $2, $3, $4)", [
     memberId, reviewId, rating, textParameter(reviewText),
@@ -26,4 +31,4 @@ const deleteReview = async (memberId, reviewId) => {
   return rows[0].id;
 };
 
-module.exports = { createReview, getReviews, updateReview, deleteReview };
+module.exports = { createReview, getReviews, getReviewableProducts, updateReview, deleteReview };
