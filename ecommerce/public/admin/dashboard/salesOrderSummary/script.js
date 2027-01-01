@@ -11,6 +11,11 @@ const filterNames = {
 };
 const currency = new Intl.NumberFormat("en-SG", { style: "currency", currency: "SGD" });
 const dates = new Intl.DateTimeFormat("en-SG", { dateStyle: "medium" });
+const statusClasses = {
+  COMPLETED: "status-completed",
+  PACKING: "status-packing",
+  CANCELLED: "status-cancelled",
+};
 const searchButton = document.getElementById("searchSummary");
 const resetButton = document.getElementById("resetFilters");
 const exportButton = document.getElementById("exportSummary");
@@ -25,6 +30,7 @@ function addRow(body, values) {
   for (const value of values) {
     row.insertCell().textContent = value ?? "";
   }
+  return row;
 }
 
 function showEmpty(body, columns, text) {
@@ -42,11 +48,34 @@ function orderValues(row) {
   ];
 }
 
+function wrapCellText(cell, tagName, className = "") {
+  const element = document.createElement(tagName);
+  element.className = className;
+  element.textContent = cell.textContent;
+  cell.replaceChildren(element);
+  return element;
+}
+
+function addOrderRow(order) {
+  const { cells } = addRow(orderBody, orderValues(order));
+  wrapCellText(cells[0], "strong");
+  wrapCellText(cells[8], "strong");
+
+  const categoryBadge = wrapCellText(cells[5], "span", "status-badge");
+  categoryBadge.style.backgroundColor = "#e8f4fd";
+  categoryBadge.style.color = "#1b6ca8";
+
+  const statusBadge = wrapCellText(cells[9], "span", "status-badge");
+  if (Object.hasOwn(statusClasses, order.status)) {
+    statusBadge.classList.add(statusClasses[order.status]);
+  }
+}
+
 function showReport({ rows, summary, categories }) {
   shownRows = rows;
   orderBody.replaceChildren();
   categoryBody.replaceChildren();
-  for (const row of rows) addRow(orderBody, orderValues(row));
+  for (const row of rows) addOrderRow(row);
   for (const row of categories) {
     addRow(categoryBody, [row.productType, row.orderCount, row.units, currency.format(row.revenue)]);
   }
